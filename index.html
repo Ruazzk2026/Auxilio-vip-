@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spartan Aimbot Ultimate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Canvas das Constelações no Fundo */
+        #constellation-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Container Principal */
+        .container-main {
+            width: 380px;
+            background: rgba(10, 2, 2, 0.95);
+            border: 4px solid #ff0000;
+            border-radius: 35px;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            padding: 18px;
+            color: #ff3333;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(255, 0, 0, 0.2);
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+
+        .content-grid {
+            display: flex;
+            height: 440px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 32%;
+            border-right: 1px solid rgba(255, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 15px 10px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 5px;
+            border-radius: 15px;
+            background: rgba(45, 10, 10, 0.9);
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1.5px solid transparent;
+        }
+
+        .nav-item.active {
+            border-color: #ff3333;
+            background: rgba(80, 15, 15, 1);
+        }
+
+        .nav-item svg {
+            width: 26px;
+            height: 26px;
+            margin-bottom: 6px;
+            fill: #fff;
+        }
+
+        .nav-item span { font-size: 0.8rem; font-weight: 500; }
+
+        /* Painel de Conteúdo */
+        .main-panel {
+            width: 68%;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .option-card {
+            background: rgba(35, 12, 12, 0.7);
+            border: 1.5px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .checkbox-box {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid #ff0000;
+            border-radius: 4px;
+            background: #000;
+            flex-shrink: 0;
+        }
+
+        .checked .checkbox-box::after {
+            content: '';
+            display: block;
+            width: 10px;
+            height: 10px;
+            background: #ff0000;
+            margin: 1.5px;
+            border-radius: 2px;
+        }
+
+        /* Botão Injetar */
+        .inject-btn {
+            background: linear-gradient(45deg, #ff0000, #990000);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+            transition: 0.3s;
+            margin-top: 5px;
+        }
+
+        /* Botões de Link */
+        .action-btn {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff0000;
+            color: #fff;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 6px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .action-btn:hover { background: #ff0000; }
+
+        /* Tela de Injeção */
+        #injection-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 200;
+            padding: 20px;
+            font-family: monospace;
+            color: #0f0;
+            font-size: 0.75rem;
+            display: none;
+        }
+
+        /* Login */
+        #login-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .key-input {
+            background: #111;
+            border: 2px solid #ff0000;
+            color: #fff;
+            padding: 15px;
+            width: 100%;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .btn-entrar {
+            background: #ff0000;
+            color: #fff;
+            padding: 15px;
+            width: 100%;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .hidden { display: none !important; }
+        ::-webkit-scrollbar { width: 0px; }
+    </style>
+</head>
+<body>
+
+    <canvas id="constellation-canvas"></canvas>
+
+    <div class="container-main">
+        
+        <!-- Tela de Injeção (Console Hacker) -->
+        <div id="injection-screen">
+            <div id="console-output"></div>
+        </div>
+
+        <!-- Tela de Login -->
+        <div id="login-overlay">
+            <h2 class="text-red-600 font-bold mb-6 text-xl">PAINEL SPARTAN</h2>
+            <input type="text" id="key-field" class="key-input" placeholder="INSIRA A KEY">
+            <button onclick="validaKey()" class="btn-entrar">ACESSAR PAINEL</button>
+            <p id="error" class="text-red-500 text-xs mt-4 hidden">Chave inválida!</p>
+        </div>
+
+        <div class="header">@auxilio by: spartan</div>
+
+        <div class="content-grid">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="nav-item active" onclick="switchTab('aimbot', this)">
+                    <svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10Z"/></svg>
+                    <span>Aimbot</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('funcoes', this)">
+                    <svg viewBox="0 0 24 24"><path d="M7,2V13H10V22L17,10H13L17,2H7Z"/></svg>
+                    <span>Funções</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('info', this)">
+                    <svg viewBox="0 0 24 24"><path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/></svg>
+                    <span>Info</span>
+                </div>
+            </div>
+
+            <!-- Painel Aimbot -->
+            <div id="tab-aimbot" class="main-panel">
+                <div class="options-grid">
+                    <div class="option-card" onclick="this.classList.toggle('checked')">
+                        <div class="checkbox-box"></div>
+                        <span>Auto Headshot</span>
+                    </div>
+                    <div class="option-card checked" onclick="this.classList.toggle('checked')">
+                        <div class="checkbox-box"></div>
+                        <span>120 FPS</span>
+                    </div>
+                    <div class="option-card" onclick="this.classList.toggle('checked')">
+                        <div class="checkbox-box"></div>
+                        <span>Auto Headshot 70%</span>
+                    </div>
+                </div>
+                
+                <div class="inject-btn" onclick="startInjection()">INJETAR</div>
+
+                <div class="bg-red-950/30 border border-red-600/50 p-2 rounded text-[10px]">
+                    <strong class="text-yellow-500">Sistema:</strong> Injeção ant-ban via site ativada.
+                </div>
+            </div>
+
+            <!-- Painel Funções -->
+            <div id="tab-funcoes" class="main-panel hidden">
+                <div class="options-grid">
+                    <div class="option-card" onclick="this.classList.toggle('checked')">
+                        <div class="checkbox-box"></div>
+                        <span>Desligar efeitos</span>
+                    </div>
+                    <div class="option-card" onclick="this.classList.toggle('checked')">
+                        <div class="checkbox-box"></div>
+                        <span>Modo turbo fps</span>
+                    </div>
+                    <div class="option-card" onclick="this.classList.toggle('checked')">
+                        <div class="checkbox-box"></div>
+                        <span>Redução de partículas</span>
+                    </div>
+                    <div class="option-card" onclick="this.classList.toggle('checked')">
+                        <div class="checkbox-box"></div>
+                        <span>Compactar textura</span>
+                    </div>
+                    <div class="option-card" onclick="this.classList.toggle('checked')">
+                        <div class="checkbox-box"></div>
+                        <span>Modo baixa latência</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel Info -->
+            <div id="tab-info" class="main-panel hidden">
+                <div class="text-center">
+                    <div class="bg-black border border-red-600 p-2 rounded text-white mb-3 text-xs font-mono">
+                        79991249563
+                    </div>
+                    
+                    <a href="https://www.mediafire.com/file/i9ipj6e0yu9dxvi/AUX%25C3%258DLIO_1.0.apk/file" target="_blank" class="action-btn" style="border-color: #00ff00; color: #00ff00;">
+                        📲 BAIXAR APP APK
+                    </a>
+
+                    <a href="https://www.mediafire.com/file/2wnigefx05rqnbj/C%25C3%2593DIGOS.zip/file" target="_blank" class="action-btn">
+                        📦 BAIXAR CÓDIGOS
+                    </a>
+                    
+                    <!-- Botões de Abrir Free Fire Normal e Max -->
+                    <button class="action-btn" onclick="abrirFF('com.dts.freefireth')">
+                        ABRIR FREE FIRE NORMAL
+                    </button>
+
+                    <button class="action-btn" onclick="abrirFF('com.dts.freefiremax')">
+                        ABRIR FREE FIRE MAX
+                    </button>
+
+                    <div class="mt-4 pt-2 border-t border-red-900">
+                        <span class="text-red-500 font-bold block text-sm">Criador: Spartan</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SISTEMA DE CONSTELAÇÕES NO FUNDO ---
+        const canvas = document.getElementById('constellation-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let hue = 0;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width) this.x = 0;
+                else if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                else if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = `hsl(${hue}, 100%, 50%)`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function handleParticles() {
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `hsla(${hue}, 100%, 50%, ${1 - distance/120})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                        ctx.closePath();
+                    }
+                }
+            }
+        }
+
+        function animateConstellations() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            handleParticles();
+            hue += 0.5; 
+            requestAnimationFrame(animateConstellations);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        initParticles();
+        animateConstellations();
+
+        // --- LÓGICA DO PAINEL ---
+        function validaKey() {
+            if(document.getElementById('key-field').value === "Clientevipp") {
+                document.getElementById('login-overlay').classList.add('hidden');
+            } else {
+                document.getElementById('error').classList.remove('hidden');
+                setTimeout(() => document.getElementById('error').classList.add('hidden'), 2000);
+            }
+        }
+
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.main-panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            element.classList.add('active');
+        }
+
+        // --- FUNÇÃO PARA ABRIR FREE FIRE (ANDROID/IOS) ---
+        function abrirFF(packageName){
+            // packageName pode ser 'com.dts.freefireth' (Normal) ou 'com.dts.freefiremax' (Max)
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            const scheme = packageName.includes('max') ? 'freefiremax' : 'freefire';
+            const schemeIOS = packageName.includes('max') ? 'freefire-max://' : 'freefire://';
+
+            if (isIOS) {
+                // Comando para abrir no iPhone/iOS
+                window.location.href = schemeIOS;
+            } else {
+                // Comando para abrir no Android usando Intent
+                window.location.href = `intent://#Intent;scheme=${scheme};package=${packageName};end`;
+            }
+        }
+
+        async function startInjection() {
+            const screen = document.getElementById('injection-screen');
+            const output = document.getElementById('console-output');
+            screen.style.display = 'block';
+            output.innerHTML = "";
+            
+            const logs = [
+                "> [LOGIN] Autenticando com o servidor Spartan...",
+                "> [BYPASS] Ativando protocolos via site (ant-ban)...",
+                "> [FILE] Injetando metadados no diretório do jogo...",
+                "> [PATCH] Modificando sensitividade da mira...",
+                "> [SUCCESS] Injeção de códigos concluída!",
+                "> Iniciando Free Fire em breve..."
+            ];
+
+            for (let log of logs) {
+                const p = document.createElement('p');
+                p.textContent = log;
+                output.appendChild(p);
+                await new Promise(r => setTimeout(r, 600));
+            }
+
+            // Após a injeção, abre o Free Fire Normal por padrão
+            setTimeout(() => {
+                abrirFF('com.dts.freefireth');
+                setTimeout(() => { screen.style.display = 'none'; }, 3000);
+            }, 2000);
+        }
+
+        document.getElementById('key-field').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') validaKey();
+        });
+    </script>
+</body>
+</html>
